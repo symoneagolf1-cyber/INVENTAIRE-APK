@@ -2,337 +2,721 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
-  <title>جرد المخزن</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+  <title>SAMAVA Mobile</title>
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 12px; background: #f1f5f9; color: #0f172a; }
-    h2 { margin: 0 0 10px; font-size: 18px; color: #0f766e; text-align: center; }
-    h3 { margin: 0 0 8px; font-size: 15px; color: #1e293b; }
-    .card { background: #fff; padding: 12px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    .row { display: flex; gap: 8px; margin-bottom: 8px; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: #f1f5f9; color: #0f172a; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      padding-top: max(46px, calc(env(safe-area-inset-top) + 14px));
+      padding-bottom: max(78px, calc(env(safe-area-inset-bottom) + 24px));
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+    .topbar { background: linear-gradient(135deg, #1e3a8a, #0284c7); color: #fff; padding: 12px; border-radius: 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .topbar h2 { margin: 0; font-size: 16px; }
+    .topbar small { display: block; font-size: 11px; opacity: .9; }
+    .home-btn { width: auto; min-height: 36px; padding: 6px 11px; font-size: 12px; background: rgba(255,255,255,.22); color: #fff; border: none; border-radius: 9px; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+    .tile { background: #fff; border-radius: 14px; padding: 18px 10px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.08); border: 2px solid transparent; touch-action: manipulation; position: relative; z-index: 3; }
+    .tile:active { border-color: #0284c7; transform: scale(.98); }
+    .tile.locked { opacity: .45; }
+    .tile .ico { display: block; font-size: 32px; margin-bottom: 6px; }
+    .tile b { display: block; font-size: 14px; color: #0f172a; }
+    .tile small { display: block; font-size: 11px; color: #64748b; margin-top: 3px; }
+    .card { background: #fff; padding: 12px; border-radius: 12px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    h3 { margin: 0 0 8px; font-size: 14px; color: #1e293b; }
+    .row { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-end; }
     .field { flex: 1; }
     label { display: block; font-size: 11px; color: #475569; margin: 0 2px 3px; font-weight: bold; }
-    input, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
-    button { background: #0f766e; color: #fff; border: none; font-weight: bold; }
+    input, select, button { width: 100%; padding: 11px 10px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #0f766e; color: #fff; border: none; font-weight: bold; touch-action: manipulation; user-select: none; position: relative; z-index: 3; min-height: 44px; }
+    button:active { opacity: .82; }
     button.blue { background: #0369a1; }
     button.sec { background: #334155; }
     button.warn { background: #b91c1c; }
-    .stats { display: flex; gap: 8px; text-align: center; }
+    button.chip { background: #e2e8f0; color: #0f172a; min-height: 34px; padding: 6px 8px; font-size: 12px; }
+    button.chip.active { background: #0f766e; color: #fff; }
+    button.mini { width: auto; min-height: 30px; padding: 4px 9px; font-size: 11.5px; }
+    .stats { display: flex; gap: 6px; text-align: center; }
     .stat { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 4px; }
-    .stat b { display: block; font-size: 15px; color: #0f172a; }
-    .stat span { font-size: 11px; color: #64748b; }
-    .status { font-size: 12px; margin-top: 6px; color: #0f766e; font-weight: bold; }
-    .meta { font-size: 11px; color: #475569; display: block; margin-top: 2px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    .stat b { display: block; font-size: 14px; }
+    .stat span { font-size: 10.5px; color: #64748b; }
+    .checkline { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 8px; color: #334155; }
+    .checkline input { width: 18px; height: 18px; min-height: auto; margin: 0; }
+    .meta { display: block; font-size: 11px; color: #475569; margin-top: 2px; }
+    .status { font-size: 12px; color: #0f766e; font-weight: bold; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
     th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 4px; text-align: center; }
-    tr.item-row:active { background: #e2e8f0; }
     .neg { color: #b91c1c; font-weight: bold; }
     .pos { color: #15803d; font-weight: bold; }
     .wrap { overflow-x: auto; }
+    .hide { display: none; }
   </style>
 </head>
 <body>
-  <h2>جرد المخزن والربط بالكاشير</h2>
-
-  <div class="card stats">
-    <div class="stat"><b id="stProducts">0</b><span>منتج مسجّل</span></div>
-    <div class="stat"><b id="stCounted">0</b><span>تم حسابه</span></div>
-    <div class="stat"><b id="stDiff">0.00</b><span>فرق الشراء (DH)</span></div>
+  <div class="topbar">
+    <div>
+      <h2>📦 SAMAVA Mobile</h2>
+      <small id="topUser">وضع محلي (اضغط حسابي للدخول)</small>
+    </div>
+    <button type="button" class="home-btn" onclick="go('home')">🏠 الرئيسية</button>
   </div>
 
-  <div class="card">
-    <h3>1) مسح الباركود والحساب</h3>
-    <div class="row">
-      <button type="button" onclick="scanBarcode()">مسح بالكاميرا</button>
+  <div id="view-home">
+    <div class="card stats">
+      <div class="stat"><b id="stTotal">0</b><span>منتج</span></div>
+      <div class="stat"><b id="stDone">0</b><span>تم جرده</span></div>
+      <div class="stat"><b id="stVal">0.00</b><span>فرق الشراء DH</span></div>
     </div>
-    <div class="field" style="margin-bottom:8px">
-      <label>الباركود (كاميرا أو يدوي)</label>
-      <input id="scanCode" placeholder="مثال: 6111035000430" />
-    </div>
-    <div class="row">
-      <div class="field">
-        <label>عدد الصناديق</label>
-        <input id="boxes" type="number" value="0" />
+    <div class="grid">
+      <div id="tile-count" class="tile" onclick="go('count')">
+        <span class="ico">📦</span><b>جرد المحل</b><small>المخزن، الثلاجة، والرفوف</small>
       </div>
-      <div class="field">
-        <label>الوحدات المفردة</label>
-        <input id="units" type="number" value="1" />
+      <div id="tile-invoice" class="tile" onclick="go('invoice')">
+        <span class="ico">🧾</span><b>إدخال الفواتير</b><small>فواتير الموردين وزيادة السطوك</small>
+      </div>
+      <div id="tile-product" class="tile" onclick="go('product')">
+        <span class="ico">➕</span><b>سطوك ومنتج جديد</b><small>إضافة وإرسال مباشر للكاشير</small>
+      </div>
+      <div id="tile-list" class="tile" onclick="go('list')">
+        <span class="ico">📋</span><b>السطوك والفوارق</b><small>بحث، تصفية، CSV و JSON</small>
+      </div>
+      <div id="tile-network" class="tile" onclick="go('network')">
+        <span class="ico">📡</span><b>الشبكة والمزامنة</b><small>ربط Wi-Fi مع الكاشير :3001</small>
+      </div>
+      <div id="tile-account" class="tile" onclick="go('account')">
+        <span class="ico">👤</span><b>حسابي والصلاحيات</b><small>دخول العامل برمز PIN</small>
       </div>
     </div>
-    <div class="row">
-      <button type="button" onclick="countItem('add')">زيادة على الحساب (+)</button>
-      <button type="button" class="sec" onclick="countItem('set')">تثبيت العدد النهائي</button>
-    </div>
+    <div id="homeMsg" class="status"></div>
   </div>
 
-  <div class="card">
-    <h3>2) الربط المباشر مع الكاشير (Wi-Fi)</h3>
-    <div class="field" style="margin-bottom:8px">
-      <label>عنوان حاسوب الكاشير في الشبكة المحلية</label>
-      <input id="posUrl" placeholder="http://192.168.1.10:3001" onchange="saveUrl()" />
-    </div>
-    <div class="row">
-      <button type="button" class="blue" onclick="pullFromPOS()">جلب من الكاشير</button>
-      <button type="button" onclick="pushToPOS()">إرسال الحساب للكاشير</button>
-    </div>
-    <div id="syncStatus" class="status"></div>
-  </div>
-
-  <div class="card">
-    <h3>3) إضافة أو تعديل منتج</h3>
-    <div class="field" style="margin-bottom:8px">
-      <label>الباركود</label>
-      <input id="pBarcode" placeholder="باركود المنتج" />
-    </div>
-    <div class="field" style="margin-bottom:8px">
-      <label>اسم المنتج</label>
-      <input id="pName" placeholder="مثال: Sidi Ali 1.5L" />
-    </div>
-    <div class="row">
-      <div class="field">
-        <label>وحدة/صندوق</label>
-        <input id="pPack" type="number" value="1" />
+  <div id="view-count" class="hide">
+    <div class="card">
+      <h3>📦 جرد المحل بالكاميرا</h3>
+      <div class="row">
+        <div class="field"><label>مكان الجرد</label>
+          <select id="zone" onchange="saveMeta()">
+            <option value="المخزن">المخزن</option>
+            <option value="الثلاجة">الثلاجة</option>
+            <option value="الرفوف">الرفوف</option>
+          </select>
+        </div>
+        <div class="field"><label>اسم العامل</label><input id="worker" placeholder="مثال: أحمد" onchange="saveMeta()" /></div>
       </div>
-      <div class="field">
-        <label>فالكاشير</label>
-        <input id="pStock" type="number" value="0" />
+      <div class="row">
+        <button type="button" onclick="scanCam('count')">📷 مسح بالكاميرا</button>
       </div>
-    </div>
-    <div class="row">
-      <div class="field">
-        <label>ثمن الشراء DH</label>
-        <input id="pCost" type="number" step="0.01" value="0" />
+      <label class="checkline">
+        <input id="continuous" type="checkbox" />
+        <span>مسح متواصل (يفتح الكاميرا تلقائياً للمنتج التالي)</span>
+      </label>
+      <div class="field" style="margin-bottom:8px">
+        <label>الباركود (كاميرا أو يدوي)</label>
+        <input id="code" placeholder="6111035000430" />
       </div>
-      <div class="field">
-        <label>ثمن البيع DH</label>
-        <input id="pPrice" type="number" step="0.01" value="0" />
+      <div class="row">
+        <div class="field"><label>الصناديق</label><input id="boxes" type="number" value="0" /></div>
+        <div class="field"><label>الوحدات</label><input id="units" type="number" value="1" /></div>
       </div>
-    </div>
-    <button type="button" class="sec" onclick="saveProduct()">حفظ المنتج</button>
-  </div>
-
-  <div class="card">
-    <div class="field" style="margin-bottom:8px">
-      <label>بحث بالاسم أو الباركود (اضغط على أي منتج لتعديله)</label>
-      <input id="searchBox" placeholder="اكتب اسم المنتج..." oninput="render()" />
-    </div>
-    <div class="row">
-      <button type="button" onclick="exportCSV()">تصدير CSV</button>
-      <button type="button" class="blue" onclick="applyCounts()">اعتماد محلي</button>
-      <button type="button" class="warn" onclick="resetCounts()">تصفير العد</button>
-    </div>
-    <div class="wrap">
-      <table>
-        <thead>
-          <tr><th>المنتج / الأثمان</th><th>فالكاشير</th><th>المحسوب</th><th>الفرق</th><th>قيمة الفرق</th></tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
+      <div class="row">
+        <button type="button" onclick="recordCount('add')">➕ زيادة (+)</button>
+        <button type="button" class="sec" onclick="recordCount('set')">📌 تثبيت المكان</button>
+      </div>
+      <div id="countMsg" class="status"></div>
     </div>
   </div>
 
+  <div id="view-invoice" class="hide">
+    <div class="card">
+      <h3>🧾 إدخال فاتورة مورد (زيادة السطوك)</h3>
+      <div class="row">
+        <div class="field"><label>اسم المورد</label><input id="invSupplier" placeholder="مثال: شركة التوزيع" /></div>
+        <div class="field"><label>رقم الفاتورة</label><input id="invNum" placeholder="BL-102" /></div>
+      </div>
+      <div class="row">
+        <button type="button" class="blue" onclick="scanCam('invoice')">📷 مسح منتج فالفاتورة</button>
+      </div>
+      <div class="row">
+        <div class="field"><label>الباركود</label><input id="invCode" placeholder="باركود المنتج" /></div>
+        <div class="field"><label>الكمية الداخلة</label><input id="invQty" type="number" value="1" /></div>
+        <div class="field"><label>ثمن الشراء DH</label><input id="invCost" type="number" step="0.01" placeholder="اختياري" /></div>
+      </div>
+      <div class="row">
+        <button type="button" onclick="addInvLine()">➕ إضافة سطر للفاتورة</button>
+        <button type="button" class="blue" onclick="commitInvoice()">🚀 حفظ الفاتورة وإرسالها للكاشير</button>
+      </div>
+      <div class="wrap">
+        <table>
+          <thead><tr><th>المنتج</th><th>الكمية</th><th>الشراء DH</th><th>حذف</th></tr></thead>
+          <tbody id="invDraftBody"></tbody>
+        </table>
+      </div>
+      <div id="invMsg" class="status"></div>
+    </div>
+    <div class="card">
+      <h3>سجل الفواتير المحفوظة</h3>
+      <div id="invHistory"></div>
+    </div>
+  </div>
+
+  <div id="view-product" class="hide">
+    <div class="card">
+      <h3>➕ إضافة أو تعديل منتج جديد</h3>
+      <div class="row">
+        <button type="button" class="blue" onclick="scanCam('new')">📷 مسح باركود منتج جديد</button>
+      </div>
+      <div class="row">
+        <div class="field"><label>الباركود</label><input id="pCode" placeholder="باركود المنتج" /></div>
+        <div class="field"><label>اسم المنتج</label><input id="pName" placeholder="مثال: Sidi Ali 1.5L" /></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>وحدة/صندوق</label><input id="pPack" type="number" value="1" /></div>
+        <div class="field"><label>الكمية الأولية</label><input id="pStock" type="number" value="0" /></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>ثمن الشراء DH</label><input id="pCost" type="number" step="0.01" value="0" /></div>
+        <div class="field"><label>ثمن البيع DH</label><input id="pPrice" type="number" step="0.01" value="0" /></div>
+      </div>
+      <div class="row">
+        <button type="button" class="sec" onclick="saveProd(false)">💾 حفظ فالهاتف</button>
+        <button type="button" class="blue" onclick="saveProd(true)">🚀 حفظ وإرسال للكاشير</button>
+      </div>
+      <div id="prodMsg" class="status"></div>
+    </div>
+  </div>
+
+  <div id="view-list" class="hide">
+    <div class="card">
+      <div class="field" style="margin-bottom:8px">
+        <label>بحث بالاسم أو الباركود</label>
+        <input id="search" oninput="render()" placeholder="ابحث..." />
+      </div>
+      <div class="row">
+        <button type="button" id="flt-all" class="chip active" onclick="setFilter('all')">الكل</button>
+        <button type="button" id="flt-pending" class="chip" onclick="setFilter('pending')">لم يُجرد</button>
+        <button type="button" id="flt-diff" class="chip" onclick="setFilter('diff')">فيه فارق</button>
+      </div>
+      <div class="row">
+        <button type="button" onclick="exportCSV()">📄 CSV</button>
+        <button type="button" class="sec" onclick="exportJSON()">💾 حفظ JSON</button>
+        <button type="button" class="blue" onclick="el('jsonFile').click()">📂 استرجاع</button>
+        <button type="button" class="warn" onclick="clearCounts()">🗑️ تصفير</button>
+        <input id="jsonFile" type="file" accept=".json" style="display:none" onchange="importJSON(this)" />
+      </div>
+      <div class="wrap">
+        <table>
+          <thead><tr><th>المنتج والأماكن</th><th>فالكاشير</th><th>المحسوب</th><th>الفرق</th><th>حذف</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-network" class="hide">
+    <div class="card">
+      <h3>📡 الشبكة والمزامنة مع SAMAVA Caisse</h3>
+      <div class="field" style="margin-bottom:8px">
+        <label>رابط حاسوب الكاشير (من شاشة الشبكة فالحاسوب)</label>
+        <input id="posUrl" placeholder="http://192.168.1.15:3001" onchange="saveMeta()" />
+      </div>
+      <div class="row">
+        <button type="button" class="sec" onclick="pingPOS()">📶 اختبار الاتصال</button>
+        <button type="button" class="blue" onclick="pullPOS()">⬇️ جلب المنتجات</button>
+      </div>
+      <div class="row">
+        <button type="button" onclick="pushPOS()">⬆️ إرسال الجرد</button>
+        <button type="button" class="warn" onclick="applyPOS()">✅ اعتماد فالكاشير</button>
+      </div>
+      <div id="msg" class="status"></div>
+    </div>
+  </div>
+
+  <div id="view-account" class="hide">
+    <div class="card">
+      <h3>👤 دخول العامل بنفس حساب الكاشير</h3>
+      <div class="row"><button type="button" class="blue" onclick="fetchUsersFromPOS()">🔄 جلب لائحة العمال من الكاشير</button></div>
+      <div class="field" style="margin-bottom:8px"><label>المستخدم</label><select id="loginUser"></select></div>
+      <div class="field" style="margin-bottom:8px"><label>رمز PIN</label><input id="loginPin" type="password" placeholder="1111 أو 2222 أو 1234" /></div>
+      <div class="row">
+        <button type="button" onclick="loginPOS()">✅ دخول بالصلاحيات</button>
+        <button type="button" class="sec" onclick="logoutPOS()">خروج / وضع محلي</button>
+      </div>
+      <div id="permInfo" class="status"></div>
+    </div>
+  </div>
   <script>
-    const KEY = 'apk_inventaire_v1';
-    const URL_KEY = 'apk_pos_url_v1';
-    const loadDB = () => JSON.parse(localStorage.getItem(KEY) || '{"products":[],"counts":{}}');
-    const saveDB = (db) => localStorage.setItem(KEY, JSON.stringify(db));
+    const DB_KEY = 'samava_inv_pro_v2';
+    const META_KEY = 'samava_inv_pro_meta';
+    const el = (id) => document.getElementById(id);
+    const loadDB = () => JSON.parse(localStorage.getItem(DB_KEY) || '{"products":[],"zones":{},"logs":{},"invoices":[]}');
+    const saveDB = (d) => localStorage.setItem(DB_KEY, JSON.stringify(d));
+    const meta = JSON.parse(localStorage.getItem(META_KEY) || '{"posUrl":"http://192.168.1.15:3001","worker":"","zone":"المخزن","user":null}');
 
-    posUrl.value = localStorage.getItem(URL_KEY) || 'http://192.168.1.10:3001';
-    function saveUrl() {
-      localStorage.setItem(URL_KEY, posUrl.value.trim().replace(/\/+$/, ''));
-    }
-    function getBaseUrl() {
-      const u = posUrl.value.trim().replace(/\/+$/, '');
-      localStorage.setItem(URL_KEY, u);
-      return u;
-    }
+    let currentFilter = 'all';
+    let invDraft = [];
+    let activeUser = meta.user || null;
 
-    function pickProduct(barcode) {
-      const db = loadDB();
-      const p = db.products.find(x => String(x.barcode) === String(barcode));
-      if (!p) return;
-      scanCode.value = p.barcode;
-      pBarcode.value = p.barcode;
-      pName.value = p.name;
-      pPack.value = p.pack || 1;
-      pStock.value = p.stock || 0;
-      pCost.value = p.cost || 0;
-      pPrice.value = p.price || 0;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    el('posUrl').value = meta.posUrl || 'http://192.168.1.15:3001';
+    el('worker').value = meta.worker || '';
+    el('zone').value = meta.zone || 'المخزن';
+
+    function saveMeta() {
+      localStorage.setItem(META_KEY, JSON.stringify({
+        posUrl: el('posUrl').value.trim().replace(/\/+$/, ''),
+        worker: el('worker').value.trim(),
+        zone: el('zone').value,
+        user: activeUser
+      }));
     }
 
-    function render() {
-      const db = loadDB();
-      const q = (searchBox.value || '').trim().toLowerCase();
-      let countedItems = 0, totalDiffVal = 0;
+    const baseUrl = () => {
+      saveMeta();
+      return el('posUrl').value.trim().replace(/\/+$/, '');
+    };
 
-      const list = db.products.filter(p => {
-        const counted = db.counts[p.barcode] ?? 0;
-        const cost = Number(p.cost) || 0;
-        if (db.counts[p.barcode] !== undefined) countedItems++;
-        totalDiffVal += (counted - (Number(p.stock) || 0)) * cost;
-        if (!q) return true;
-        return p.name.toLowerCase().includes(q) || String(p.barcode).includes(q);
+    const totalCount = (db, code) => Object.values(db.zones[code] || {}).reduce((s, n) => s + (Number(n) || 0), 0);
+
+    function hasPerm(key) {
+      if (!activeUser) return true;
+      if (activeUser.id === 'u1' || activeUser.role === 'admin') return true;
+      const perms = Array.isArray(activeUser.perms) ? activeUser.perms : [];
+      return perms.includes(key);
+    }
+
+    function updatePermUI() {
+      const stockOk = hasPerm('stock');
+      const netOk = hasPerm('network');
+      ['count', 'invoice', 'product', 'list'].forEach((k) => {
+        el('tile-' + k).classList.toggle('locked', !stockOk);
       });
-
-      stProducts.textContent = db.products.length;
-      stCounted.textContent = countedItems;
-      stDiff.textContent = totalDiffVal.toFixed(2);
-      stDiff.style.color = totalDiffVal < 0 ? '#b91c1c' : totalDiffVal > 0 ? '#15803d' : '#0f172a';
-
-      rows.innerHTML = list.map(p => {
-        const stock = Number(p.stock) || 0;
-        const cost = Number(p.cost) || 0;
-        const price = Number(p.price) || 0;
-        const counted = db.counts[p.barcode] ?? 0;
-        const ecart = counted - stock;
-        const val = (ecart * cost).toFixed(2);
-        const margin = (price - cost).toFixed(2);
-        const cls = ecart < 0 ? 'neg' : ecart > 0 ? 'pos' : '';
-        return `<tr class="item-row" onclick="pickProduct('${String(p.barcode).replace(/'/g, '')}')">
-          <td>
-            <b>${p.name}</b>
-            <span class="meta">${p.barcode}</span>
-            <span class="meta">شراء: ${cost.toFixed(2)} | بيع: ${price.toFixed(2)} | ربح: ${margin}</span>
-          </td>
-          <td>${stock}</td>
-          <td>${counted}</td>
-          <td class="${cls}">${ecart > 0 ? '+' + ecart : ecart}</td>
-          <td class="${cls}">${val}</td>
-        </tr>`;
-      }).join('');
-    }
-
-    async function scanBarcode() {
-      try {
-        const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorBarcodeScanner;
-        if (!plugin) return alert('افتح التطبيق المثبت على الهاتف لتشغيل الكاميرا');
-        const res = await plugin.scanBarcode({ hint: 17, cameraDirection: 1 });
-        if (res && res.ScanResult) {
-          scanCode.value = res.ScanResult;
-          countItem('add');
-        }
-      } catch (e) {
-        alert('تعذر فتح الكاميرا: تأكد من منح صلاحية الكاميرا للتطبيق');
+      el('tile-network').classList.toggle('locked', !netOk);
+      if (activeUser) {
+        el('topUser').textContent = `${activeUser.name} (${stockOk ? 'سطوك مفعّل' : 'سطوك مقفول'})`;
+        el('permInfo').textContent = `الحساب النشط: ${activeUser.name} | الصلاحيات: ${(activeUser.perms || []).join(' ، ') || 'محلي'}`;
+        if (!el('worker').value) el('worker').value = activeUser.name;
+      } else {
+        el('topUser').textContent = 'وضع محلي (اضغط حسابي للدخول)';
+        el('permInfo').textContent = 'الوضع المحلي: جميع الأقسام مفتوحة على الهاتف';
       }
     }
 
-    function saveProduct() {
-      const barcode = pBarcode.value.trim();
-      const name = pName.value.trim();
-      if (!barcode || !name) return alert('أدخل الباركود واسم المنتج');
+    function go(view) {
+      if (['count', 'invoice', 'product', 'list'].includes(view) && !hasPerm('stock')) {
+        alert('صلاحية السطوك والجرد مقفولة لهادا المستخدم فالكاشير');
+        return;
+      }
+      if (view === 'network' && !hasPerm('network')) {
+        alert('صلاحية الشبكة مقفولة لهادا المستخدم فالكاشير');
+        return;
+      }
+      ['home', 'count', 'invoice', 'product', 'list', 'network', 'account'].forEach((v) => {
+        el('view-' + v).classList.toggle('hide', v !== view);
+      });
+      updatePermUI();
+      if (view === 'home' || view === 'list') render();
+      if (view === 'invoice') renderInvoices();
+      if (view === 'account') fetchUsersFromPOS();
+    }
+
+    async function scanCam(target) {
+      try {
+        const plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
+        const scanner = plugins.CapacitorBarcodeScanner || plugins.BarcodeScanner;
+        if (!scanner) {
+          alert('إضافة الكاميرا غير مفعّلة داخل هاد الـ APK (تأكد من وجود @capacitor/barcode-scanner فـ package.json)');
+          return;
+        }
+        const res = await scanner.scanBarcode({ hint: 17, cameraDirection: 1 });
+        const value = res && (res.ScanResult || res.barcode || res.text);
+        if (!value) return;
+        const clean = String(value).trim();
+        if (target === 'new') {
+          el('pCode').value = clean;
+          el('prodMsg').textContent = 'تم مسح الباركود: ' + clean;
+        } else if (target === 'invoice') {
+          el('invCode').value = clean;
+          el('invMsg').textContent = 'تم مسح باركود الفاتورة: ' + clean;
+        } else {
+          el('code').value = clean;
+          const ok = recordCount('add');
+          if (ok && el('continuous').checked) {
+            setTimeout(() => scanCam('count'), 350);
+          }
+        }
+      } catch (e) {
+        alert('خطأ الكاميرا: ' + (e && e.message ? e.message : e));
+      }
+    }
+
+    function recordCount(mode) {
+      const code = el('code').value.trim();
+      if (!code) {
+        alert('امسح أو أدخل الباركود');
+        return false;
+      }
+      const db = loadDB();
+      const p = db.products.find((x) => String(x.barcode) === code);
+      if (!p) {
+        el('pCode').value = code;
+        el('countMsg').textContent = 'المنتج غير مسجل، افتح أيقونة "سطوك ومنتج جديد" لإضافته';
+        alert('المنتج غير مسجل، تم وضع الباركود في شاشة إضافة منتج جديد');
+        return false;
+      }
+      const qty = (Number(el('boxes').value) || 0) * (Number(p.pack) || 1) + (Number(el('units').value) || 0);
+      const z = el('zone').value;
+      if (!db.zones[code]) db.zones[code] = {};
+      db.zones[code][z] = mode === 'set' ? qty : (Number(db.zones[code][z]) || 0) + qty;
+      const who = el('worker').value.trim() || (activeUser ? activeUser.name : 'عامل');
+      db.logs[code] = `${who} - ${new Date().toTimeString().slice(0, 5)}`;
+      saveDB(db);
+      if (navigator.vibrate) navigator.vibrate(50);
+      el('boxes').value = '0';
+      el('units').value = '1';
+      el('countMsg').textContent = `${p.name} (${z}): ${db.zones[code][z]}`;
+      render();
+      return true;
+    }
+
+    function addInvLine() {
+      const barcode = el('invCode').value.trim();
+      const qty = Number(el('invQty').value) || 0;
+      if (!barcode || qty <= 0) return alert('أدخل الباركود والكمية الداخلة');
+      const db = loadDB();
+      const p = db.products.find((x) => String(x.barcode) === barcode);
+      const costVal = el('invCost').value.trim();
+      const cost = costVal !== '' ? Number(costVal) : (p ? Number(p.cost) || 0 : 0);
+      invDraft.push({
+        barcode,
+        name: p ? p.name : ('منتج ' + barcode),
+        qty,
+        cost
+      });
+      el('invCode').value = '';
+      el('invQty').value = '1';
+      el('invCost').value = '';
+      renderInvoices();
+    }
+
+    function delInvLine(i) {
+      invDraft.splice(i, 1);
+      renderInvoices();
+    }
+
+    async function commitInvoice() {
+      if (!invDraft.length) return alert('أضف منتجاً واحداً على الأقل للفاتورة');
+      const db = loadDB();
+      const supplier = el('invSupplier').value.trim() || 'مورد عام';
+      const invNum = el('invNum').value.trim() || ('F-' + Date.now().toString().slice(-5));
+      let sent = 0;
+      for (const line of invDraft) {
+        let p = db.products.find((x) => String(x.barcode) === String(line.barcode));
+        if (!p) {
+          p = { barcode: line.barcode, name: line.name, pack: 1, stock: line.qty, cost: line.cost, price: 0 };
+          db.products.push(p);
+        } else {
+          p.stock = (Number(p.stock) || 0) + Number(line.qty);
+          if (line.cost > 0) p.cost = line.cost;
+        }
+        try {
+          const r = await fetch(`${baseUrl()}/api/product`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(p)
+          });
+          if (r.ok) sent++;
+        } catch (e) {}
+      }
+      if (!Array.isArray(db.invoices)) db.invoices = [];
+      db.invoices.unshift({
+        id: invNum,
+        supplier,
+        date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        lines: invDraft.length
+      });
+      saveDB(db);
+      invDraft = [];
+      el('invSupplier').value = '';
+      el('invNum').value = '';
+      el('invMsg').textContent = `تم حفظ الفاتورة ${invNum} وتحديث ${sent} منتج في الكاشير`;
+      renderInvoices();
+      render();
+    }
+
+    function renderInvoices() {
+      el('invDraftBody').innerHTML = invDraft.map((l, i) =>
+        `<tr><td>${l.name}<span class="meta">${l.barcode}</span></td><td>${l.qty}</td><td>${l.cost.toFixed(2)}</td><td><button type="button" class="mini warn" onclick="delInvLine(${i})">X</button></td></tr>`
+      ).join('');
+      const list = (loadDB().invoices || []).slice(0, 15);
+      el('invHistory').innerHTML = list.length
+        ? list.map((v) => `<div class="meta"><b>${v.id}</b> — ${v.supplier} (${v.lines} سطر) — ${v.date}</div>`).join('')
+        : '<span class="meta">لا توجد فواتير محفوظة بعد</span>';
+    }
+
+    async function saveProd(send) {
+      const barcode = el('pCode').value.trim();
+      const name = el('pName').value.trim();
+      if (!barcode || !name) return alert('أدخل الباركود والاسم');
       const db = loadDB();
       const item = {
         barcode,
         name,
-        pack: Math.max(1, Number(pPack.value) || 1),
-        stock: Number(pStock.value) || 0,
-        cost: Number(pCost.value) || 0,
-        price: Number(pPrice.value) || 0
+        pack: Math.max(1, Number(el('pPack').value) || 1),
+        stock: Number(el('pStock').value) || 0,
+        cost: Number(el('pCost').value) || 0,
+        price: Number(el('pPrice').value) || 0
       };
-      const i = db.products.findIndex(x => String(x.barcode) === barcode);
+      const i = db.products.findIndex((x) => String(x.barcode) === barcode);
       if (i >= 0) db.products[i] = item; else db.products.push(item);
       saveDB(db);
-      pBarcode.value = pName.value = '';
-      pPack.value = '1'; pStock.value = '0'; pCost.value = '0'; pPrice.value = '0';
+      el('prodMsg').textContent = `تم حفظ "${name}" فالهاتف`;
+      if (send) {
+        try {
+          const r = await fetch(`${baseUrl()}/api/product`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item)
+          });
+          el('prodMsg').textContent = r.ok ? `تم إرسال "${name}" مباشرة للكاشير` : 'حُفظ فالهاتف وتعذر الإرسال للكاشير';
+        } catch (e) {
+          el('prodMsg').textContent = 'حُفظ فالهاتف وتعذر الاتصال بالكاشير';
+        }
+      }
+      el('pCode').value = '';
+      el('pName').value = '';
+      el('pPack').value = '1';
+      el('pStock').value = '0';
+      el('pCost').value = '0';
+      el('pPrice').value = '0';
       render();
     }
 
-    function countItem(mode) {
-      const code = scanCode.value.trim();
-      if (!code) return alert('أدخل أو امسح الباركود أولاً');
+    function delProd(code) {
+      if (!confirm('حذف هاد المنتج من الهاتف؟')) return;
       const db = loadDB();
-      const p = db.products.find(x => String(x.barcode) === code);
-      if (!p) {
-        pBarcode.value = code;
-        return alert('المنتج غير مسجل، تمت تعبئة الباركود لإضافته في القسم 3');
+      db.products = db.products.filter((x) => String(x.barcode) !== String(code));
+      delete db.logs[code];
+      saveDB(db);
+      render();
+    }
+
+    function pick(code) {
+      const p = loadDB().products.find((x) => String(x.barcode) === String(code));
+      if (!p) return;
+      el('code').value = p.barcode;
+      el('pCode').value = p.barcode;
+      el('pName').value = p.name;
+      el('pPack').value = p.pack || 1;
+      el('pStock').value = p.stock || 0;
+      el('pCost').value = p.cost || 0;
+      el('pPrice').value = p.price || 0;
+      go('product');
+    }
+
+    async function pingPOS() {
+      try {
+        const d = await (await fetch(`${baseUrl()}/api/ping`)).json();
+        el('msg').textContent = d.ok ? `متصل بنجاح مع الكاشير (المنفذ ${d.port})` : 'تعذر الاتصال';
+      } catch (e) {
+        el('msg').textContent = 'لا يوجد اتصال بالكاشير على نفس شبكة Wi-Fi';
       }
+    }
+
+    async function pullPOS() {
+      el('msg').textContent = 'جاري جلب المنتجات...';
+      try {
+        const remote = await (await fetch(`${baseUrl()}/api/inventaire`)).json();
+        const db = loadDB();
+        remote.forEach((r) => {
+          const i = db.products.findIndex((x) => String(x.barcode) === String(r.barcode));
           const old = i >= 0 ? db.products[i] : null;
           const item = {
             barcode: String(r.barcode),
             name: r.name,
-            pack: old ? (old.pack || 1) : 1,
+            pack: old ? old.pack : 1,
             stock: Number(r.stock) || 0,
             cost: Number(r.cost) || 0,
-            price: r.price !== undefined ? (Number(r.price) || 0) : (old ? (old.price || 0) : 0)
+            price: Number(r.price) || 0
           };
           if (i >= 0) db.products[i] = item; else db.products.push(item);
         });
         saveDB(db);
-        syncStatus.textContent = `تم جلب ${remote.length} منتج من الكاشير بنجاح`;
+        el('msg').textContent = `تم جلب ${remote.length} منتج من الكاشير`;
         render();
       } catch (e) {
-        syncStatus.textContent = 'تعذر الاتصال بالكاشير: تأكد من نفس شبكة Wi-Fi وعنوان IP';
+        el('msg').textContent = 'تعذر الاتصال بالكاشير';
       }
     }
-    async function pushToPOS() {
-      const base = getBaseUrl(), db = loadDB(), countedKeys = Object.keys(db.counts);
-      if (!countedKeys.length) return alert('لا يوجد حساب مسجّل لإرساله بعد');
-      syncStatus.textContent = 'جاري إرسال الحساب للكاشير...';
+
+    async function pushPOS() {
+      const db = loadDB();
+      const codes = Object.keys(db.zones);
+      if (!codes.length) return alert('لا يوجد جرد لإرساله');
+      el('msg').textContent = 'جاري إرسال الجرد...';
       try {
-        let sent = 0;
-        for (const barcode of countedKeys) {
-          const p = db.products.find(x => String(x.barcode) === String(barcode));
+        for (const c of codes) {
+          const p = db.products.find((x) => String(x.barcode) === c);
           if (p) {
-            await fetch(`${base}/api/product`, {
+            await fetch(`${baseUrl()}/api/product`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                barcode: p.barcode,
-                name: p.name,
-                stock: p.stock,
-                cost: p.cost || 0,
-                price: p.price || 0
-              })
+              body: JSON.stringify(p)
             });
           }
-          const r = await fetch(`${base}/api/scan`, {
+          await fetch(`${baseUrl()}/api/scan`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ barcode, qty: db.counts[barcode], mode: 'set' })
+            body: JSON.stringify({ barcode: c, qty: totalCount(db, c), mode: 'set' })
           });
-          if (r.ok) sent++;
         }
-        syncStatus.textContent = `تم إرسال حساب ${sent} منتج إلى الكاشير بنجاح`;
+        el('msg').textContent = `تم إرسال جرد ${codes.length} منتج للكاشير`;
       } catch (e) {
-        syncStatus.textContent = 'فشل الإرسال: تأكد أن برنامج الكاشير مفتوح على الحاسوب';
+        el('msg').textContent = 'فشل الإرسال للكاشير';
       }
     }
-    function applyCounts() {
-      if (!confirm('تحديث رصيد "فالكاشير" داخل الهاتف بالكميات المحسوبة؟')) return;
+
+    async function applyPOS() {
+      if (!confirm('اعتماد الكميات المحسوبة داخل سطوك الكاشير؟')) return;
+      try {
+        const r = await fetch(`${baseUrl()}/api/apply`, { method: 'POST' });
+        el('msg').textContent = r.ok ? 'تم اعتماد الجرد في سطوك الكاشير' : 'تعذر الاعتماد';
+      } catch (e) {
+        el('msg').textContent = 'تعذر الاتصال بالكاشير';
+      }
+    }
+
+    async function fetchUsersFromPOS() {
+      try {
+        const users = await (await fetch(`${baseUrl()}/api/users`)).json();
+        el('loginUser').innerHTML = users.map((u) => `<option value="${u.id}">${u.name}</option>`).join('');
+      } catch (e) {
+        el('loginUser').innerHTML = '<option value="u1">المسؤول</option><option value="u2">كاشير 1</option><option value="u3">كاشير 2</option>';
+      }
+    }
+
+    async function loginPOS() {
+      try {
+        const res = await fetch(`${baseUrl()}/api/shift/open`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: el('loginUser').value,
+            pin: el('loginPin').value,
+            openingCash: 0
+          })
+        });
+        const d = await res.json();
+        if (!res.ok) return alert(d.error || 'رمز PIN غير صحيح');
+        activeUser = d.user;
+        el('worker').value = activeUser.name;
+        el('loginPin').value = '';
+        saveMeta();
+        updatePermUI();
+        go('home');
+      } catch (e) {
+        alert('تأكد من رابط الكاشير في أيقونة الشبكة');
+      }
+    }
+
+    function logoutPOS() {
+      activeUser = null;
+      saveMeta();
+      updatePermUI();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      ['all', 'pending', 'diff'].forEach((k) => el('flt-' + k).classList.toggle('active', k === f));
+      render();
+    }
+
+    function clearCounts() {
+      if (!confirm('تصفير جميع الكميات المحسوبة؟')) return;
       const db = loadDB();
-      db.products = db.products.map(p => ({
-        ...p,
-        stock: db.counts[p.barcode] !== undefined ? db.counts[p.barcode] : p.stock
-      }));
-      db.counts = {};
+      db.zones = {};
+      db.logs = {};
       saveDB(db);
       render();
     }
-    function resetCounts() {
-      if (!confirm('تصفير العد الحالي فقط؟')) return;
-      const db = loadDB();
-      db.counts = {};
-      saveDB(db);
-      render();
-    }
+
     function exportCSV() {
       const db = loadDB();
-      const head = 'Barcode,Produit,DansCaisse,Compte,Ecart,PrixAchatDH,PrixVenteDH,ValeurEcartDH\n';
-      const body = db.products.map(p => {
-        const stock = Number(p.stock) || 0;
-        const cost = Number(p.cost) || 0;
-        const price = Number(p.price) || 0;
-        const counted = db.counts[p.barcode] ?? 0;
-        const ecart = counted - stock;
-        return `${p.barcode},"${p.name}",${stock},${counted},${ecart},${cost.toFixed(2)},${price.toFixed(2)},${(ecart * cost).toFixed(2)}`;
+      const head = 'Barcode,Produit,StockCaisse,CompteTotal,Ecart,PrixAchat,PrixVente,ValeurEcart\n';
+      const body = db.products.map((p) => {
+        const cnt = totalCount(db, p.barcode);
+        const diff = cnt - p.stock;
+        return `${p.barcode},"${p.name}",${p.stock},${cnt},${diff},${p.cost},${p.price},${(diff * p.cost).toFixed(2)}`;
       }).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + head + body], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `inventaire_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `samava_inventaire_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
     }
+
+    function exportJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([localStorage.getItem(DB_KEY) || '{}'], { type: 'application/json' }));
+      a.download = `samava_mobile_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importJSON(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!Array.isArray(parsed.products)) return alert('ملف النسخة الاحتياطية غير صالح');
+          saveDB(parsed);
+          render();
+          alert('تم استرجاع النسخة الاحتياطية بنجاح');
+        } catch (e) {
+          alert('تعذر قراءة الملف');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function render() {
+      const db = loadDB();
+      const q = (el('search').value || '').trim().toLowerCase();
+      let done = 0;
+      let val = 0;
+      const list = db.products.filter((p) => {
+        const has = Boolean(db.zones[p.barcode]);
+        const cnt = totalCount(db, p.barcode);
+        const diff = cnt - p.stock;
+        if (has) {
+          done++;
+          val += diff * p.cost;
+        }
+        const matchQ = !q || p.name.toLowerCase().includes(q) || String(p.barcode).includes(q);
+        if (!matchQ) return false;
+        if (currentFilter === 'pending') return !has;
+        if (currentFilter === 'diff') return has && diff !== 0;
+        return true;
+      });
+      el('stTotal').textContent = db.products.length;
+      el('stDone').textContent = done;
+      el('stVal').textContent = val.toFixed(2);
+      el('tbody').innerHTML = list.map((p) => {
+        const cnt = totalCount(db, p.barcode);
+        const diff = cnt - p.stock;
+        const zTxt = Object.entries(db.zones[p.barcode] || {}).map(([k, v]) => `${k}: ${v}`).join(' | ');
+        const cls = diff < 0 ? 'neg' : diff > 0 ? 'pos' : '';
+        return `<tr>
+          <td onclick="pick('${p.barcode}')"><b>${p.name}</b><span class="meta">${p.barcode} | شراء ${p.cost} / بيع ${p.price}</span>${zTxt ? `<span class="meta">${zTxt}</span>` : ''}${db.logs[p.barcode] ? `<span class="meta">${db.logs[p.barcode]}</span>` : ''}</td>
+          <td>${p.stock}</td>
+          <td>${cnt}</td>
+          <td class="${cls}">${diff > 0 ? '+' + diff : diff}</td>
+          <td><button type="button" class="mini warn" onclick="delProd('${p.barcode}')">X</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    updatePermUI();
     render();
   </script>
 </body>
