@@ -19,6 +19,7 @@ jobs:
       - run: npm install
       - run: npx cap init "Inventaire" "com.magasin.inventaire" --web-dir=www
       - run: npx cap add android
+      - run: sed -i 's|minSdkVersion = 23|minSdkVersion = 26|g' android/variables.gradle
       - run: sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <application|' android/app/src/main/AndroidManifest.xml
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
