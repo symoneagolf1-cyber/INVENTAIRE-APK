@@ -7,62 +7,125 @@
   <style>
     * { box-sizing: border-box; }
     body { font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 12px; background: #f1f5f9; color: #0f172a; }
-    h2 { margin: 0 0 10px; font-size: 18px; color: #0f766e; }
-    h3 { margin: 0 0 8px; font-size: 15px; }
+    h2 { margin: 0 0 10px; font-size: 18px; color: #0f766e; text-align: center; }
+    h3 { margin: 0 0 8px; font-size: 15px; color: #1e293b; }
     .card { background: #fff; padding: 12px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
     .row { display: flex; gap: 8px; margin-bottom: 8px; }
-    input, button { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 15px; }
+    .field { flex: 1; }
+    label { display: block; font-size: 11px; color: #475569; margin: 0 2px 3px; font-weight: bold; }
+    input, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
     button { background: #0f766e; color: #fff; border: none; font-weight: bold; }
+    button.blue { background: #0369a1; }
     button.sec { background: #334155; }
     button.warn { background: #b91c1c; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .stats { display: flex; gap: 8px; text-align: center; }
+    .stat { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 4px; }
+    .stat b { display: block; font-size: 15px; color: #0f172a; }
+    .stat span { font-size: 11px; color: #64748b; }
+    .status { font-size: 12px; margin-top: 6px; color: #0f766e; font-weight: bold; }
+    .meta { font-size: 11px; color: #475569; display: block; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
     th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 4px; text-align: center; }
+    tr.item-row:active { background: #e2e8f0; }
     .neg { color: #b91c1c; font-weight: bold; }
     .pos { color: #15803d; font-weight: bold; }
     .wrap { overflow-x: auto; }
   </style>
 </head>
 <body>
-  <h2>جرد المخزن (Inventaire)</h2>
+  <h2>جرد المخزن والربط بالكاشير</h2>
+
+  <div class="card stats">
+    <div class="stat"><b id="stProducts">0</b><span>منتج مسجّل</span></div>
+    <div class="stat"><b id="stCounted">0</b><span>تم حسابه</span></div>
+    <div class="stat"><b id="stDiff">0.00</b><span>فرق الشراء (DH)</span></div>
+  </div>
 
   <div class="card">
-    <h3>1) مسح الباركود والعد</h3>
+    <h3>1) مسح الباركود والحساب</h3>
     <div class="row">
       <button type="button" onclick="scanBarcode()">مسح بالكاميرا</button>
     </div>
-    <input id="scanCode" placeholder="الباركود (كاميرا أو يدوي)" style="margin-bottom:8px" />
-    <div class="row">
-      <input id="boxes" type="number" value="0" placeholder="الصناديق" />
-      <input id="units" type="number" value="1" placeholder="الوحدات" />
+    <div class="field" style="margin-bottom:8px">
+      <label>الباركود (كاميرا أو يدوي)</label>
+      <input id="scanCode" placeholder="مثال: 6111035000430" />
     </div>
     <div class="row">
-      <button type="button" onclick="countItem('add')">إضافة (+)</button>
-      <button type="button" class="sec" onclick="countItem('set')">تثبيت العدد</button>
+      <div class="field">
+        <label>عدد الصناديق</label>
+        <input id="boxes" type="number" value="0" />
+      </div>
+      <div class="field">
+        <label>الوحدات المفردة</label>
+        <input id="units" type="number" value="1" />
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" onclick="countItem('add')">زيادة على الحساب (+)</button>
+      <button type="button" class="sec" onclick="countItem('set')">تثبيت العدد النهائي</button>
     </div>
   </div>
 
   <div class="card">
-    <h3>2) إضافة أو تعديل منتج</h3>
-    <input id="pBarcode" placeholder="الباركود" style="margin-bottom:8px" />
-    <input id="pName" placeholder="اسم المنتج" style="margin-bottom:8px" />
+    <h3>2) الربط المباشر مع الكاشير (Wi-Fi)</h3>
+    <div class="field" style="margin-bottom:8px">
+      <label>عنوان حاسوب الكاشير في الشبكة المحلية</label>
+      <input id="posUrl" placeholder="http://192.168.1.10:3001" onchange="saveUrl()" />
+    </div>
     <div class="row">
-      <input id="pPack" type="number" value="1" placeholder="وحدة/صندوق" />
-      <input id="pStock" type="number" value="0" placeholder="النظري" />
-      <input id="pCost" type="number" step="0.01" value="0" placeholder="الثمن DH" />
+      <button type="button" class="blue" onclick="pullFromPOS()">جلب من الكاشير</button>
+      <button type="button" onclick="pushToPOS()">إرسال الحساب للكاشير</button>
+    </div>
+    <div id="syncStatus" class="status"></div>
+  </div>
+
+  <div class="card">
+    <h3>3) إضافة أو تعديل منتج</h3>
+    <div class="field" style="margin-bottom:8px">
+      <label>الباركود</label>
+      <input id="pBarcode" placeholder="باركود المنتج" />
+    </div>
+    <div class="field" style="margin-bottom:8px">
+      <label>اسم المنتج</label>
+      <input id="pName" placeholder="مثال: Sidi Ali 1.5L" />
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>وحدة/صندوق</label>
+        <input id="pPack" type="number" value="1" />
+      </div>
+      <div class="field">
+        <label>فالكاشير</label>
+        <input id="pStock" type="number" value="0" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>ثمن الشراء DH</label>
+        <input id="pCost" type="number" step="0.01" value="0" />
+      </div>
+      <div class="field">
+        <label>ثمن البيع DH</label>
+        <input id="pPrice" type="number" step="0.01" value="0" />
+      </div>
     </div>
     <button type="button" class="sec" onclick="saveProduct()">حفظ المنتج</button>
   </div>
 
   <div class="card">
+    <div class="field" style="margin-bottom:8px">
+      <label>بحث بالاسم أو الباركود (اضغط على أي منتج لتعديله)</label>
+      <input id="searchBox" placeholder="اكتب اسم المنتج..." oninput="render()" />
+    </div>
     <div class="row">
       <button type="button" onclick="exportCSV()">تصدير CSV</button>
-      <button type="button" onclick="applyCounts()">اعتماد الجرد</button>
+      <button type="button" class="blue" onclick="applyCounts()">اعتماد محلي</button>
       <button type="button" class="warn" onclick="resetCounts()">تصفير العد</button>
     </div>
     <div class="wrap">
       <table>
         <thead>
-          <tr><th>المنتج</th><th>نظري</th><th>فعلي</th><th>فارق</th><th>DH</th></tr>
+          <tr><th>المنتج / الأثمان</th><th>فالكاشير</th><th>المحسوب</th><th>الفرق</th><th>قيمة الفرق</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -71,22 +134,72 @@
 
   <script>
     const KEY = 'apk_inventaire_v1';
+    const URL_KEY = 'apk_pos_url_v1';
     const loadDB = () => JSON.parse(localStorage.getItem(KEY) || '{"products":[],"counts":{}}');
     const saveDB = (db) => localStorage.setItem(KEY, JSON.stringify(db));
 
+    posUrl.value = localStorage.getItem(URL_KEY) || 'http://192.168.1.10:3001';
+    function saveUrl() {
+      localStorage.setItem(URL_KEY, posUrl.value.trim().replace(/\/+$/, ''));
+    }
+    function getBaseUrl() {
+      const u = posUrl.value.trim().replace(/\/+$/, '');
+      localStorage.setItem(URL_KEY, u);
+      return u;
+    }
+
+    function pickProduct(barcode) {
+      const db = loadDB();
+      const p = db.products.find(x => String(x.barcode) === String(barcode));
+      if (!p) return;
+      scanCode.value = p.barcode;
+      pBarcode.value = p.barcode;
+      pName.value = p.name;
+      pPack.value = p.pack || 1;
+      pStock.value = p.stock || 0;
+      pCost.value = p.cost || 0;
+      pPrice.value = p.price || 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function render() {
       const db = loadDB();
-      document.getElementById('rows').innerHTML = db.products.map(p => {
+      const q = (searchBox.value || '').trim().toLowerCase();
+      let countedItems = 0, totalDiffVal = 0;
+
+      const list = db.products.filter(p => {
         const counted = db.counts[p.barcode] ?? 0;
-        const ecart = counted - p.stock;
-        const val = (ecart * p.cost).toFixed(2);
+        const cost = Number(p.cost) || 0;
+        if (db.counts[p.barcode] !== undefined) countedItems++;
+        totalDiffVal += (counted - (Number(p.stock) || 0)) * cost;
+        if (!q) return true;
+        return p.name.toLowerCase().includes(q) || String(p.barcode).includes(q);
+      });
+
+      stProducts.textContent = db.products.length;
+      stCounted.textContent = countedItems;
+      stDiff.textContent = totalDiffVal.toFixed(2);
+      stDiff.style.color = totalDiffVal < 0 ? '#b91c1c' : totalDiffVal > 0 ? '#15803d' : '#0f172a';
+
+      rows.innerHTML = list.map(p => {
+        const stock = Number(p.stock) || 0;
+        const cost = Number(p.cost) || 0;
+        const price = Number(p.price) || 0;
+        const counted = db.counts[p.barcode] ?? 0;
+        const ecart = counted - stock;
+        const val = (ecart * cost).toFixed(2);
+        const margin = (price - cost).toFixed(2);
         const cls = ecart < 0 ? 'neg' : ecart > 0 ? 'pos' : '';
-        return `<tr>
-          <td>${p.name}<br><small>${p.barcode}</small></td>
-          <td>${p.stock}</td>
+        return `<tr class="item-row" onclick="pickProduct('${String(p.barcode).replace(/'/g, '')}')">
+          <td>
+            <b>${p.name}</b>
+            <span class="meta">${p.barcode}</span>
+            <span class="meta">شراء: ${cost.toFixed(2)} | بيع: ${price.toFixed(2)} | ربح: ${margin}</span>
+          </td>
+          <td>${stock}</td>
           <td>${counted}</td>
-          <td class="${cls}">${ecart}</td>
-          <td>${val}</td>
+          <td class="${cls}">${ecart > 0 ? '+' + ecart : ecart}</td>
+          <td class="${cls}">${val}</td>
         </tr>`;
       }).join('');
     }
@@ -94,7 +207,7 @@
     async function scanBarcode() {
       try {
         const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorBarcodeScanner;
-        if (!plugin) return alert('اكتب الباركود يدوياً أو افتح التطبيق المثبت على الهاتف');
+        if (!plugin) return alert('افتح التطبيق المثبت على الهاتف لتشغيل الكاميرا');
         const res = await plugin.scanBarcode({ hint: 17, cameraDirection: 1 });
         if (res && res.ScanResult) {
           scanCode.value = res.ScanResult;
@@ -115,13 +228,14 @@
         name,
         pack: Math.max(1, Number(pPack.value) || 1),
         stock: Number(pStock.value) || 0,
-        cost: Number(pCost.value) || 0
+        cost: Number(pCost.value) || 0,
+        price: Number(pPrice.value) || 0
       };
-      const i = db.products.findIndex(x => x.barcode === barcode);
+      const i = db.products.findIndex(x => String(x.barcode) === barcode);
       if (i >= 0) db.products[i] = item; else db.products.push(item);
       saveDB(db);
       pBarcode.value = pName.value = '';
-      pPack.value = '1'; pStock.value = '0'; pCost.value = '0';
+      pPack.value = '1'; pStock.value = '0'; pCost.value = '0'; pPrice.value = '0';
       render();
     }
 
@@ -129,22 +243,64 @@
       const code = scanCode.value.trim();
       if (!code) return alert('أدخل أو امسح الباركود أولاً');
       const db = loadDB();
-      const p = db.products.find(x => x.barcode === code);
+      const p = db.products.find(x => String(x.barcode) === code);
       if (!p) {
         pBarcode.value = code;
-        return alert('المنتج غير مسجل، تمت تعبئة الباركود لإضافته بالأسفل');
+        return alert('المنتج غير مسجل، تمت تعبئة الباركود لإضافته في القسم 3');
       }
-      const qty = (Number(boxes.value) || 0) * p.pack + (Number(units.value) || 0);
-      const cur = db.counts[code] ?? 0;
-      db.counts[code] = mode === 'set' ? qty : cur + qty;
-      saveDB(db);
-      if (navigator.vibrate) navigator.vibrate(60);
-      boxes.value = '0'; units.value = '1';
-      render();
+          const old = i >= 0 ? db.products[i] : null;
+          const item = {
+            barcode: String(r.barcode),
+            name: r.name,
+            pack: old ? (old.pack || 1) : 1,
+            stock: Number(r.stock) || 0,
+            cost: Number(r.cost) || 0,
+            price: r.price !== undefined ? (Number(r.price) || 0) : (old ? (old.price || 0) : 0)
+          };
+          if (i >= 0) db.products[i] = item; else db.products.push(item);
+        });
+        saveDB(db);
+        syncStatus.textContent = `تم جلب ${remote.length} منتج من الكاشير بنجاح`;
+        render();
+      } catch (e) {
+        syncStatus.textContent = 'تعذر الاتصال بالكاشير: تأكد من نفس شبكة Wi-Fi وعنوان IP';
+      }
     }
-
+    async function pushToPOS() {
+      const base = getBaseUrl(), db = loadDB(), countedKeys = Object.keys(db.counts);
+      if (!countedKeys.length) return alert('لا يوجد حساب مسجّل لإرساله بعد');
+      syncStatus.textContent = 'جاري إرسال الحساب للكاشير...';
+      try {
+        let sent = 0;
+        for (const barcode of countedKeys) {
+          const p = db.products.find(x => String(x.barcode) === String(barcode));
+          if (p) {
+            await fetch(`${base}/api/product`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                barcode: p.barcode,
+                name: p.name,
+                stock: p.stock,
+                cost: p.cost || 0,
+                price: p.price || 0
+              })
+            });
+          }
+          const r = await fetch(`${base}/api/scan`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ barcode, qty: db.counts[barcode], mode: 'set' })
+          });
+          if (r.ok) sent++;
+        }
+        syncStatus.textContent = `تم إرسال حساب ${sent} منتج إلى الكاشير بنجاح`;
+      } catch (e) {
+        syncStatus.textContent = 'فشل الإرسال: تأكد أن برنامج الكاشير مفتوح على الحاسوب';
+      }
+    }
     function applyCounts() {
-      if (!confirm('تحديث الرصيد النظري بالكميات الفعلية؟')) return;
+      if (!confirm('تحديث رصيد "فالكاشير" داخل الهاتف بالكميات المحسوبة؟')) return;
       const db = loadDB();
       db.products = db.products.map(p => ({
         ...p,
@@ -154,7 +310,6 @@
       saveDB(db);
       render();
     }
-
     function resetCounts() {
       if (!confirm('تصفير العد الحالي فقط؟')) return;
       const db = loadDB();
@@ -162,21 +317,22 @@
       saveDB(db);
       render();
     }
-
     function exportCSV() {
       const db = loadDB();
-      const head = 'Barcode,Produit,Theorique,Reel,Ecart,ValeurDH\n';
+      const head = 'Barcode,Produit,DansCaisse,Compte,Ecart,PrixAchatDH,PrixVenteDH,ValeurEcartDH\n';
       const body = db.products.map(p => {
+        const stock = Number(p.stock) || 0;
+        const cost = Number(p.cost) || 0;
+        const price = Number(p.price) || 0;
         const counted = db.counts[p.barcode] ?? 0;
-        const ecart = counted - p.stock;
-        return `${p.barcode},"${p.name}",${p.stock},${counted},${ecart},${(ecart * p.cost).toFixed(2)}`;
+        const ecart = counted - stock;
+        return `${p.barcode},"${p.name}",${stock},${counted},${ecart},${cost.toFixed(2)},${price.toFixed(2)},${(ecart * cost).toFixed(2)}`;
       }).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + head + body], { type: 'text/csv;charset=utf-8;' }));
       a.download = `inventaire_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
     }
-
     render();
   </script>
 </body>
