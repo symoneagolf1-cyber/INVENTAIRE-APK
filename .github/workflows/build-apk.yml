@@ -1,4 +1,4 @@
-name: Build APK
+name: Build SAMAVA Inventaire APK
 
 on:
   push:
@@ -16,76 +16,32 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: sudo apt-get update && sudo apt-get install -y python3-pil fonts-dejavu-core
       - run: npm install
-      - run: npx cap init "SAMAVA" "com.magasin.inventaire" --web-dir=www
-      - run: npx cap add android
+      - run: npx cap init "SAMAVA Inventaire" "com.samava.inventaire.pro" --web-dir=www
       - run: |
-          python3 - <<'PY'
-          import os
-          from PIL import Image, ImageDraw, ImageFont
-
-          font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-          res_dir = "android/app/src/main/res"
-          sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
-
-          S = 512
-          base = Image.new("RGBA", (S, S))
-          px_map = base.load()
-          for y in range(S):
-              for x in range(S):
-                  t = (x + (S - y)) / (2 * S)
-                  r = int(30 + (2 - 30) * t)
-                  g = int(58 + (132 - 58) * t)
-                  b = int(138 + (199 - 138) * t)
-                  px_map[x, y] = (r, g, b, 255)
-
-          draw = ImageDraw.Draw(base)
-          w_line = 16
-          white = (255, 255, 255, 255)
-
-          top = (256, 118)
-          left_top = (116, 184)
-          right_top = (396, 184)
-          mid_flap = (256, 224)
-          left_mid = (116, 224)
-          right_mid = (396, 224)
-          left_bot = (116, 336)
-          right_bot = (396, 336)
-          bot = (256, 404)
-
-          draw.line([top, left_top, mid_flap, right_top, top], fill=white, width=w_line, joint="curve")
-          draw.line([top, mid_flap], fill=white, width=w_line)
-          draw.line([left_top, left_mid], fill=white, width=w_line)
-          draw.line([right_top, right_mid], fill=white, width=w_line)
-          draw.line([left_mid, left_bot, bot, right_bot, right_mid], fill=white, width=w_line, joint="curve")
-          draw.line([(256, 316), bot], fill=white, width=w_line)
-
-          bars = [2, 4, 2, 6, 2, 2, 5, 2, 3, 2, 5, 2]
-          bx = 278
-          for idx, bw in enumerate(bars):
-              if idx % 2 == 0:
-                  draw.rectangle([bx, 334, bx + bw * 2, 362], fill=white)
-              bx += bw * 2 + 3
-
-          font = ImageFont.truetype(font_path, 76)
-          label = "SAMAVA"
-          box = draw.textbbox((0, 0), label, font=font)
-          tw, th = box[2] - box[0], box[3] - box[1]
-          draw.text(((S - tw) / 2 - box[0], 266 - th / 2 - box[1]), label, fill=white, font=font)
-
-          for density, px in sizes.items():
-              folder = os.path.join(res_dir, f"mipmap-{density}")
-              os.makedirs(folder, exist_ok=True)
-              icon = base.resize((px, px), Image.LANCZOS)
-              for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-                  icon.save(os.path.join(folder, name))
-          PY
+          python3 -c "
+          import json
+          with open('capacitor.config.json', 'r', encoding='utf-8') as f:
+              cfg = json.load(f)
+          cfg['server'] = {'cleartext': True, 'androidScheme': 'http'}
+          with open('capacitor.config.json', 'w', encoding='utf-8') as f:
+              json.dump(cfg, f, indent=2)
+          "
+      - run: npx cap add android
       - run: sed -i 's|minSdkVersion = 23|minSdkVersion = 26|g' android/variables.gradle
-      - run: sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <application android:usesCleartextTraffic="true"|' android/app/src/main/AndroidManifest.xml
+      - run: |
+          python3 -c "
+          p = 'android/app/src/main/AndroidManifest.xml'
+          txt = open(p, 'r', encoding='utf-8').read()
+          if 'usesCleartextTraffic' not in txt:
+              txt = txt.replace('<application', '<application android:usesCleartextTraffic=\"true\"', 1)
+          if 'android.permission.CAMERA' not in txt:
+              txt = txt.replace('<application', '<uses-permission android:name=\"android.permission.CAMERA\" />\n    <application', 1)
+          open(p, 'w', encoding='utf-8').write(txt)
+          "
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: inventaire-apk
+          name: samava-inventaire-pro-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
